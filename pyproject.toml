@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pySimpleBrainPlot"
+version = "0.0.5"
+description = "Create simple line-art SVG brain plots for common cortical atlases."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "LeiGuo" },
+]
+keywords = [
+    "brain",
+    "neuroimaging",
+    "visualization",
+    "atlas",
+    "svg",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "numpy>=1.22",
+    "matplotlib>=3.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/LeiGuo0812/pySimpleBrainPlot"
+Repository = "https://github.com/LeiGuo0812/pySimpleBrainPlot"
+Issues = "https://github.com/LeiGuo0812/pySimpleBrainPlot/issues"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pySimpleBrainPlot*"]
+
+[tool.setuptools.package-data]
+pySimpleBrainPlot = [
+    "py.typed",
+    "regionDescriptions.pkl",
+    "atlases/*.svg",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "RUF", "SIM", "UP"]
+ignore = ["N999"]
+
+[tool.ruff.lint.per-file-ignores]
+"pySimpleBrainPlot/plotBrain.py" = ["N816"]
+"tests/*.py" = ["N813"]

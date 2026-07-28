@@ -1,87 +1,165 @@
 # pySimpleBrainPlot
 
-This package is the python version of [matlab package Simple-Brain-Plot](https://github.com/dutchconnectomelab/Simple-Brain-Plot) contributed by Scholtens, Lianne H, de Lange, Siemon C, and van den Heuvel, Martijn P.
+`pySimpleBrainPlot` creates compact line-art brain plots as self-contained SVG
+files. It is a Python adaptation of the MATLAB
+[Simple-Brain-Plot](https://github.com/dutchconnectomelab/Simple-Brain-Plot)
+project by Scholtens, de Lange, and van den Heuvel.
 
-Atlases available
----
-This tool can be used to visualize the brain areas in the following atlases:
+## Features
 
-‘Desikan-Killiany’ aparc cortical atlas as present in FreeSurfer [1].
+- Six bundled human and macaque brain atlases.
+- One value per atlas region with explicit, validated color limits.
+- Self-contained SVG output: the colorbar is embedded and cannot become
+  detached or overwritten.
+- No mutation of the input array.
+- Support for Python sequences and NumPy arrays.
+- A browser viewer that is opt-in and disabled by default.
 
-‘Desikan-Killiany’ aparc+aseg combined cortical and subcortical atlas as present in FreeSurfer [1].
+## Installation
 
-120 regions Cammoun sub-parcellation of the Desikan-Killiany cortical atlas [2].
-
-120 regions Cammoun sub-parcellation of the Desikan-Killiany cortical atlas with ASEG subcortical regions [2].
-
-250 regions Cammoun sub-parcellation of the Desikan-Killiany atlas [2].
-
-39 regions combined Walker-von Bonin and Bailey (WBB47) parcellation atlas of the macaque [3][4][5][6].
-
-# Installation
-
-This package now can be installed from PyPI using pip:
+Install the published package:
 
 ```bash
-pip install pysimplebrainplot
+python -m pip install pySimpleBrainPlot
 ```
 
-# Usage
+Install the current checkout:
+
+```bash
+python -m pip install .
+```
+
+Python 3.10 or newer is required.
+
+## Quick start
 
 ```python
+from pathlib import Path
+
 import numpy as np
 import pySimpleBrainPlot as sbp
 
-values = np.random.uniform(-1,1,128)
+rng = np.random.default_rng(0)
+values = rng.uniform(-1, 1, 128)
 
-sbp.plotBrain('lausanne120_aseg', values)
+output = sbp.plot_brain(
+    "lausanne120_aseg",
+    values,
+    vmin=-1,
+    vmax=1,
+    save_path=Path("figures"),
+)
+print(output)
 ```
 
-# Parameters
+This creates `figures/figure_lausanne120_aseg.svg`. Missing output directories
+are created automatically.
+
+The original camel-case API remains available:
 
 ```python
-atlas (str): name of the atlas to be used.
-    'aparc' - Desikan-Killiany atlas (68 regions)
-    'aparc_aseg' - Desikan-Killiany atlas + subcortical ASEG segmentation (82 regions)
-    'lausanne120' - 120 regions Cammoun sub-parcellation of the Desikan-Killiany atlas (114 regions)
-    'lausanne120_aseg' - 120 regions Cammoun sub-parcellation + subcortical ASEG segmentation (128 regions)
-    'lausanne250' - 250 regions Cammoun sub-parcellation (219 regions)
-    'wbb47' - 39 regions combined Walker-von Bonin and Bailey parcellation atlas of the macaque (39 regions)
-
-values (array): values to be plotted. Should be a vector with the same length as the number of regions in the atlas.
-
-vmin (float): minimum value to be plotted. If None, the minimum value in the values vector is used.
-
-vmax (float): maximum value to be plotted. If None, the maximum value in the values vector is used.
-
-save_path (str): path to save the svg file.
-
-save_file (str): prefix of the svg file.
-
-cm (str): name of the colormap to be used. Should be a default matplotlib colormap.
-
-scaling (float): scaling factor for the size of the svg. Default is 0.1.
-
-viewer (bool): if True, the svg is opened in the default browser. Default is False.
+sbp.plotBrain("lausanne120_aseg", values, viewer=False)
 ```
 
-# Overview of the atlases
+## Supported atlases
 
-![](https://picture-of-howard.oss-cn-shanghai.aliyuncs.com/img/202401041246901.png)
+| Atlas | Regions | Description |
+| --- | ---: | --- |
+| `aparc` | 68 | Desikan-Killiany cortical atlas |
+| `aparc_aseg` | 82 | Desikan-Killiany plus partial ASEG |
+| `lausanne120` | 114 | Cammoun 120-scale cortical parcellation |
+| `lausanne120_aseg` | 128 | Cammoun 120-scale plus partial ASEG |
+| `lausanne250` | 219 | Cammoun 250-scale cortical parcellation |
+| `wbb47` | 39 | Walker-von Bonin and Bailey macaque atlas |
 
+## Region order
 
-# References
+Array values must follow the package's region order. Retrieve it before joining
+your own measurements:
 
-[1] Rahul S. Desikan, Florent Ségonne, Bruce Fischl, Brian T. Quinn, Bradford C. Dickerson, Deborah Blacker, Randy L. Buckner, Anders M. Dale, R. Paul Maguire, Bradley T. Hyman, Marilyn S. Albert, and Ronald J. Killiany. An automated labeling system for subdividing the human cerebral cortex on mri scans into gyral based regions of interest. NeuroImage, 31(3):968–80, 2006. URL: http://www.sciencedirect.com/science/article/pii/S1053811906000437, doi:10.1016/j.neuroimage.2006.01.021.
+```python
+regions = sbp.get_region_descriptions("aparc")
+for index, region in enumerate(regions):
+    print(index, region)
+```
 
-[2] Leila Cammoun, Xavier Gigandet, Djalel Meskaldji, Jean Philippe Thiran, Olaf Sporns, Kim Q. Do, Philippe Maeder, Reto Meuli, and Patric Hagmann. Mapping the human connectome at multiple scales with diffusion spectrum mri. Journal of Neuroscience Methods, 203(2):386–397, 2012. doi:10.1016/j.jneumeth.2011.09.031.
+Call `sbp.get_region_descriptions()` without an atlas to retrieve all region
+lists.
 
-[3] Lianne H. Scholtens, Ruben Schmidt, Marcel A. de Reus, Martijn P. van den Heuvel. Linking Macroscale Graph Analytical Organization to Microscale Neuroarchitectonics in the Macaque Connectome. Journal of Neuroscience 3 September 2014, 34 (36) 12192-12205; URL: https://www.jneurosci.org/content/34/36/12192.short DOI: 10.1523/JNEUROSCI.0752-14.2014
+## Color limits
 
-[4] Stephan KE, Hilgetag CC, Burns GA, O'Neill MA, Young MP, Kötter R. Computational analysis of functional connectivity between areas of primate cerebral cortex. Philos Trans R Soc Lond B Biol Sci 355:111–126, 2000. URL: https://royalsocietypublishing.org/doi/abs/10.1098/rstb.2000.0552 doi:10.1098/rstb.2000.0552, pmid:10703047
+`vmin` and `vmax` define both clipping and color normalization. Reusing the
+same limits therefore produces comparable colors across figures:
 
-[5] von Bonin G, Bailey P. The neocortex of Macaca mulatta. 1947. University of Illinois, Urbana, IL.
+```python
+limit = max(abs(values.min()), abs(values.max()))
+output = sbp.plot_brain(
+    "lausanne120_aseg",
+    values,
+    vmin=-limit,
+    vmax=limit,
+    cm="RdBu_r",
+)
+```
 
-[6] Walker EA. A cytoarchitectural study of the prefrontal area of the macaque monkey. J Comp Neurol 73:59–86, 1940. doi:10.1002/cne.900730106
+If both limits are omitted, the finite data minimum and maximum are used.
+Constant data are mapped to the center of the colormap. NaN and infinite
+values are rejected with a clear error.
 
-[7] Scholtens, Lianne H, de Lange, Siemon C, and van den Heuvel, Martijn P. 2021. “Simple Brain Plot”. Zenodo. https://doi.org/10.5281/zenodo.5346593
+## Main parameters
+
+- `atlas`: one of the six names in the table above.
+- `values`: a one-dimensional finite numeric sequence with one value per
+  region.
+- `vmin`, `vmax`: optional color limits.
+- `save_path`: output directory; default is the current directory.
+- `save_file`: output prefix; default is `figure`.
+- `cm`: Matplotlib colormap name or object; default is `RdYlGn`.
+- `scaling`: positive SVG dimension scale; default is `0.1`.
+- `viewer`: open the result in a browser; default is `False`.
+- `cmap_range`: fraction of the source colormap to use; default is
+  `(0.15, 0.85)`.
+
+`plot_brain` returns the generated `pathlib.Path`.
+
+## Development
+
+Run the regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Build the wheel and source distribution:
+
+```bash
+python -m build
+```
+
+## Attribution and references
+
+If this software is useful in your research, cite:
+
+> Scholtens, Lianne H., de Lange, Siemon C., and van den Heuvel, Martijn P.
+> (2021). Simple Brain Plot. Zenodo.
+> <https://doi.org/10.5281/zenodo.5346593>
+
+Atlas references:
+
+1. Desikan et al. (2006), *NeuroImage* 31(3), 968–980.
+   <https://doi.org/10.1016/j.neuroimage.2006.01.021>
+2. Cammoun et al. (2012), *Journal of Neuroscience Methods* 203(2), 386–397.
+   <https://doi.org/10.1016/j.jneumeth.2011.09.031>
+3. Scholtens et al. (2014), *Journal of Neuroscience* 34(36), 12192–12205.
+   <https://doi.org/10.1523/JNEUROSCI.0752-14.2014>
+4. Stephan et al. (2000), *Philosophical Transactions of the Royal Society B*
+   355, 111–126. <https://doi.org/10.1098/rstb.2000.0552>
+5. von Bonin and Bailey (1947), *The Neocortex of Macaca Mulatta*.
+6. Walker (1940), *Journal of Comparative Neurology* 73, 59–86.
+   <https://doi.org/10.1002/cne.900730106>
+
+## License
+
+pySimpleBrainPlot is distributed under the MIT License. See
+[LICENSE](LICENSE). The atlas and template references above are retained for
+scientific attribution.
